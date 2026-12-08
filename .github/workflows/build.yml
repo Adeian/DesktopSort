@@ -23,6 +23,11 @@ jobs:
 
       - name: Build portable apps and installers
         shell: pwsh
+        env:
+          # Optional code signing: a base64-encoded .pfx and its password, stored as repository secrets.
+          # Without them the build is unsigned.
+          SIGNING_PFX_BASE64: ${{ secrets.SIGNING_PFX_BASE64 }}
+          SIGNING_PFX_PASSWORD: ${{ secrets.SIGNING_PFX_PASSWORD }}
         run: |
           $version = if ('${{ github.event_name }}' -eq 'release') { '${{ github.event.release.tag_name }}'.TrimStart('v') } else { '' }
           ./build/build.ps1 -Version $version

@@ -8,7 +8,10 @@
            Language="1033">
 
     <SummaryInformation Description="DesktopSort - keeps desktop icons organized into areas" />
-    <MajorUpgrade DowngradeErrorMessage="A newer version of DesktopSort is already installed." />
+    <!-- AllowSameVersionUpgrades: a rebuilt package of the same version (for example re-signed) replaces
+         the installed one instead of being installed beside it. -->
+    <MajorUpgrade AllowSameVersionUpgrades="yes"
+                  DowngradeErrorMessage="A newer version of DesktopSort is already installed." />
     <MediaTemplate EmbedCab="yes" />
 
     <Icon Id="AppIcon" SourceFile="..\DesktopSort\app.ico" />

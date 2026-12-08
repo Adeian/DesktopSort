@@ -11,6 +11,7 @@
     <ProductVersion Condition="'$(ProductVersion)' == ''">1.0.0</ProductVersion>
     <PublishDir Condition="'$(PublishDir)' == ''">..\artifacts\publish\win-x64\</PublishDir>
     <DefineConstants>ProductVersion=$(ProductVersion);PublishDir=$(PublishDir)</DefineConstants>
-    <SuppressIces>ICE91</SuppressIces>
+    <!-- ICE61: same-version upgrades are allowed on purpose (see Package.wxs). -->
+    <SuppressIces>ICE61;ICE91</SuppressIces>
   </PropertyGroup>
 </Project>

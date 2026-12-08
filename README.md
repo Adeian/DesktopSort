@@ -15,7 +15,9 @@ Each release has two kinds of download, each for x64 and ARM64 PCs:
 
 Use the `arm64` files on ARM-based PCs. `SHA256SUMS.txt` lists the file checksums.
 
-The downloads are not code-signed, so Windows SmartScreen may warn the first time you run one.
+The downloads are signed with a **self-signed** certificate (`CN=DesktopSort`). That shows whether a file
+was changed after it was built, but Windows doesn't trust a self-signed certificate on its own. So other PCs
+still show "Unknown publisher", and Windows SmartScreen may warn the first time you run one.
 To run it anyway, choose *More info > Run anyway*.
 
 **Portable mode:** by default, settings are kept in `%APPDATA%\DesktopSort`. To keep them next to the
@@ -83,6 +85,23 @@ from NuGet automatically.
 .\build\build.ps1 -Version 1.2.0 -Architectures x64
 dotnet build DesktopSort.slnx              # just compile the app
 ```
+
+**Code signing** is optional. Pass a code-signing certificate and the script signs `DesktopSort.exe`
+before packing it into the installer, then signs the `.msi`. Signing needs `signtool.exe` from the Windows SDK.
+
+```powershell
+.\build\build.ps1 -CertificateThumbprint <thumbprint>                     # certificate in Cert:\CurrentUser\My
+.\build\build.ps1 -CertificatePfx .\cert.pfx -CertificatePassword (Read-Host -AsSecureString)
+```
+
+To make a self-signed certificate for testing:
+
+```powershell
+New-SelfSignedCertificate -Type CodeSigningCert -Subject 'CN=DesktopSort' -CertStoreLocation Cert:\CurrentUser\My -KeyLength 3072 -NotAfter (Get-Date).AddYears(5)
+```
+
+In GitHub Actions, the workflow signs when the repository secrets `SIGNING_PFX_BASE64` (the `.pfx` file,
+base64-encoded) and `SIGNING_PFX_PASSWORD` are set. Without them it builds unsigned.
 
 Publishing a GitHub release runs the *Build* workflow, which attaches the artifacts to the release
 if it doesn't have any yet. Every push and pull request is built as well.
