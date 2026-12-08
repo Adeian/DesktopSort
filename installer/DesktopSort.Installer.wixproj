@@ -1,0 +1,16 @@
+<Project Sdk="WixToolset.Sdk/5.0.2">
+  <!--
+    Builds a per-user MSI (no administrator rights needed) that installs the single-file
+    DesktopSort.exe into %LOCALAPPDATA%\Programs\DesktopSort and adds a Start menu shortcut.
+    Normally built by build\build.ps1, which publishes the exe first and passes:
+      -p:PublishDir=<folder containing DesktopSort.exe> -p:ProductVersion=x.y.z -p:Platform=x64|arm64
+  -->
+  <PropertyGroup>
+    <OutputName>DesktopSort-Setup</OutputName>
+    <OutputType>Package</OutputType>
+    <ProductVersion Condition="'$(ProductVersion)' == ''">1.0.0</ProductVersion>
+    <PublishDir Condition="'$(PublishDir)' == ''">..\artifacts\publish\win-x64\</PublishDir>
+    <DefineConstants>ProductVersion=$(ProductVersion);PublishDir=$(PublishDir)</DefineConstants>
+    <SuppressIces>ICE91</SuppressIces>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net11.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWindowsForms>true</UseWindowsForms>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>app.ico</ApplicationIcon>
+    <RootNamespace>DesktopSort</RootNamespace>
+    <AssemblyName>DesktopSort</AssemblyName>
+    <!-- Classic COM interop ([ComImport]) is used to talk to the Explorer desktop view. -->
+    <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
+
+    <!-- Product information (shown in file properties and Apps & features). -->
+    <Version>1.0.0</Version>
+    <Product>DesktopSort</Product>
+    <Company>DesktopSort</Company>
+    <Description>Keeps desktop icons organized into areas based on what clicking them does.</Description>
+    <Copyright>Copyright © 2026 DesktopSort contributors</Copyright>
+    <NeutralLanguage>en-US</NeutralLanguage>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+
+  <!-- Release publishing: one self-contained, compressed .exe with no other files. -->
+  <PropertyGroup Condition="'$(PublishSingleFile)' == 'true'">
+    <SelfContained>true</SelfContained>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <DebugType>none</DebugType>
+    <InvariantGlobalization>false</InvariantGlobalization>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="app.ico" LogicalName="DesktopSort.app.ico" />
+  </ItemGroup>
+
+</Project>

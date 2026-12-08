@@ -1,0 +1,65 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="DesktopSort"
+           Manufacturer="DesktopSort"
+           Version="$(var.ProductVersion)"
+           UpgradeCode="6C0B5E54-2F4B-4E7A-9C2E-6E0D8B1F3A51"
+           Scope="perUser"
+           Compressed="yes"
+           Language="1033">
+
+    <SummaryInformation Description="DesktopSort - keeps desktop icons organized into areas" />
+    <MajorUpgrade DowngradeErrorMessage="A newer version of DesktopSort is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+
+    <Icon Id="AppIcon" SourceFile="..\DesktopSort\app.ico" />
+    <Property Id="ARPPRODUCTICON" Value="AppIcon" />
+    <Property Id="ARPHELPLINK" Value="https://github.com/Adeian/DesktopSort" />
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/Adeian/DesktopSort" />
+    <Property Id="ARPCONTACT" Value="https://github.com/Adeian/DesktopSort/issues" />
+
+    <!-- %LOCALAPPDATA%\Programs\DesktopSort -->
+    <StandardDirectory Id="LocalAppDataFolder">
+      <Directory Id="ProgramsFolder" Name="Programs">
+        <Directory Id="INSTALLFOLDER" Name="DesktopSort" />
+      </Directory>
+    </StandardDirectory>
+    <StandardDirectory Id="ProgramMenuFolder" />
+    <StandardDirectory Id="StartupFolder" />
+
+    <Feature Id="Main" Title="DesktopSort" Level="1">
+      <Component Id="AppExe" Directory="INSTALLFOLDER" Guid="3F1E2A0B-8C77-4D52-9A3E-1B5C7D9E2F40">
+        <File Id="DesktopSortExe" Source="$(var.PublishDir)DesktopSort.exe" KeyPath="no" />
+        <!-- Per-user components need a registry key path. -->
+        <RegistryValue Root="HKCU" Key="Software\DesktopSort\Installer" Name="InstallFolder"
+                       Type="string" Value="[INSTALLFOLDER]" KeyPath="yes" />
+        <RemoveFolder Id="RemoveInstallFolder" Directory="INSTALLFOLDER" On="uninstall" />
+        <RemoveFolder Id="RemoveProgramsFolder" Directory="ProgramsFolder" On="uninstall" />
+      </Component>
+
+      <Component Id="StartMenuShortcut" Directory="ProgramMenuFolder" Guid="9B4D6C21-5E8A-4F3B-8D17-2C6A0E4B7F93">
+        <Shortcut Id="DesktopSortShortcut" Name="DesktopSort"
+                  Description="Keeps desktop icons organized into areas"
+                  Target="[INSTALLFOLDER]DesktopSort.exe" WorkingDirectory="INSTALLFOLDER" Icon="AppIcon" />
+        <!-- "Start with Windows" (created by the app in the Startup folder) goes away with the app. -->
+        <RemoveFile Id="RemoveStartupShortcut" Directory="StartupFolder" Name="DesktopSort.lnk" On="uninstall" />
+        <RegistryValue Root="HKCU" Key="Software\DesktopSort\Installer" Name="StartMenuShortcut"
+                       Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </Feature>
+
+    <!-- Close a running copy before files are replaced or removed (installs, upgrades, repairs, uninstalls). -->
+    <CustomAction Id="StopRunningApp" Directory="INSTALLFOLDER"
+                  ExeCommand="&quot;[INSTALLFOLDER]DesktopSort.exe&quot; --exit"
+                  Execute="immediate" Return="ignore" />
+    <!-- Start DesktopSort when the installation finishes. It is started through Explorer so that it runs
+         as a normal process of the signed-in user rather than as a child of the installer. -->
+    <CustomAction Id="LaunchApp" Directory="INSTALLFOLDER"
+                  ExeCommand="&quot;[WindowsFolder]explorer.exe&quot; &quot;[INSTALLFOLDER]DesktopSort.exe&quot;"
+                  Execute="immediate" Return="asyncNoWait" />
+
+    <InstallExecuteSequence>
+      <Custom Action="StopRunningApp" Before="InstallValidate" />
+      <Custom Action="LaunchApp" After="InstallFinalize" Condition="NOT REMOVE AND NOT DONTLAUNCH" />
+    </InstallExecuteSequence>
+  </Package>
+</Wix>
